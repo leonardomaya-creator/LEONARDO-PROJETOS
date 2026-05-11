@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iza & Leo - Abrir Nossa Surpresa ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --romance: #ff0a54;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #000;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* NOMES NO TOPO */
+        .couple-names {
+            position: fixed;
+            top: 25px;
+            width: 100%;
+            text-align: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .couple-names h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4.5rem;
+            background: linear-gradient(to bottom, #fff, var(--romance));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.8));
+        }
+
+        /* SLIDESHOW KEN BURNS - FOTOS MAIORES */
+        .slideshow { position: fixed; width: 100%; height: 100%; z-index: -1; }
+        .slide {
+            position: absolute; width: 100%; height: 100%;
+            opacity: 0; transition: opacity 2s ease-in-out;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        .slide.active { opacity: 1; }
+
+        .bg-blur {
+            position: absolute;
+            width: 115%; height: 115%;
+            object-fit: cover;
+            filter: blur(30px) brightness(0.35);
+            z-index: -1;
+        }
+        .active .bg-blur { animation: zoomBg 12s ease-in-out infinite alternate; }
+
+        /* Tamanho das fotos aumentado */
+        .main-img {
+            max-width: 98%;
+            max-height: 88%;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 50px rgba(0,0,0,0.9));
+            border-radius: 8px;
+            z-index: 1;
+        }
+        .active .main-img { animation: zoomMain 10s ease-in-out forwards; }
+
+        @keyframes zoomMain { from { transform: scale(1); } to { transform: scale(1.1); } }
+        @keyframes zoomBg { from { transform: scale(1.1); } to { transform: scale(1.3); } }
+
+        /* FRASES FLUTUANTES */
+        .content {
+            position: fixed;
+            bottom: 10%;
+            width: 100%;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .phrase {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: white;
+            padding: 0 30px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 1), 0 0 10px rgba(255, 10, 84, 0.5);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .phrase.show { opacity: 1; transform: translateY(0); }
+
+        /* TELA FINAL COM CAIXA DE VIDRO NO TIMER */
+        #final-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: 2.5s ease;
+        }
+
+        #final-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+        }
+
+        .timer-box {
+            position: relative;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px 30px;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .timer-unit span {
+            display: block;
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: var(--romance);
+            text-shadow: 0 0 15px rgba(255, 10, 84, 0.4);
+        }
+
+        .timer-unit {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        /* BOTÕES E INTRO */
+        #canvas { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+        
+        .music-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; z-index: 300; border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        #intro {
+            position: fixed; inset: 0; background: #000;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 1000; transition: 1.5s;
+        }
+
+        .btn-start {
+            background: var(--romance); color: #fff; border: none;
+            padding: 18px 45px; border-radius: 50px; font-weight: bold;
+            font-size: 1.1rem; cursor: pointer; box-shadow: 0 0 25px var(--romance);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro">
+        <h1 style="font-family: 'Great Vibes'; font-size: 5rem; margin-bottom: 20px;">Iza & Leo</h1>
+        <button class="btn-start" onclick="iniciar()">Abrir Nossa Surpresa ❤️</button>
+    </div>
+
+    <div class="couple-names" id="top-names">
+        <h1>Iza & Leo</h1>
+        <p style="letter-spacing: 7px; opacity: 0.8; font-size: 0.9rem; margin-top: -10px;">FELIZ DIA 11</p>
+    </div>
+
+    <canvas id="canvas"></canvas>
+    <div class="slideshow" id="slider"></div>
+
+    <div class="content">
+        <div id="phrases" class="phrase"></div>
+    </div>
+
+    <!-- TELA FINAL COM CAIXA RESTAURADA -->
+    <div id="final-screen" style="background-image: url('https://i.ibb.co/c9fDw5F/Whats-App-Image-2026-05-10-at-13-19-41.jpg');">
+        <div class="timer-box">
+            <h1 style="font-family: 'Great Vibes'; font-size: 5rem; margin-bottom: 5px;">Iza & Leo</h1>
+            <p style="letter-spacing: 4px; font-size: 0.9rem; opacity: 0.8;">NOSSO TEMPO JUNTOS</p>
+            <div class="timer-grid">
+                <div class="timer-unit"><span id="y">00</span>Anos</div>
+                <div class="timer-unit"><span id="m">00</span>Meses</div>
+                <div class="timer-unit"><span id="d">00</span>Dias</div>
+                <div class="timer-unit"><span id="h">00</span>Hrs</div>
+                <div class="timer-unit"><span id="min">00</span>Min</div>
+                <div class="timer-unit"><span id="s">00</span>Seg</div>
+            </div>
+            <p style="margin-top: 30px; font-family: 'Dancing Script'; font-size: 2rem;">Você é Especial Para Mim! ❤️</p>
+        </div>
+    </div>
+
+    <div class="music-btn" onclick="toggleMusic()">🎵</div>
+    
+    <audio id="audio" loop>
+        <source src="https://www.image2url.com/r2/default/audio/1778465028321-47215bfb-731e-4f22-9892-e3f6832da28c.m4a" type="audio/mp4">
+    </audio>
+
+    <script>
+        const fotos = [
+            "https://i.ibb.co/wNkPjhWQ/Whats-App-Image-2026-05-10-at-21-15-41.jpg",
+            "https://i.ibb.co/4RwRygJb/Whats-App-Image-2026-05-10-at-21-15-27.jpg",
+            "https://i.ibb.co/vxMLGhyP/Whats-App-Image-2026-05-10-at-21-15-35.jpg",
+            "https://i.ibb.co/9k8jfPGd/Whats-App-Image-2026-05-10-at-21-15-33.jpg",
+            "https://i.ibb.co/3KvWyLx/Whats-App-Image-2026-05-10-at-21-15-28.jpg",
+            "https://i.ibb.co/93SkSxn9/Whats-App-Image-2026-05-10-at-21-15-23-1.jpg",
+            "https://i.ibb.co/YFng6Qy1/Whats-App-Image-2026-05-10-at-13-19-42.jpg",
+            "https://i.ibb.co/M5ZQndwW/Whats-App-Image-2026-05-10-at-21-15-42.jpg",
+            "https://i.ibb.co/8w5xdKg/Whats-App-Image-2026-05-10-at-21-15-41-2.jpg",
+            "https://i.ibb.co/LK0vwfx/Whats-App-Image-2026-05-10-at-21-15-41-1.jpg",
+            "https://i.ibb.co/K4xktPC/Whats-App-Image-2026-05-10-at-21-15-23.jpg",
+            "https://i.ibb.co/Jw4ZGF6f/Whats-App-Image-2026-05-10-at-21-15-22.jpg",
+            "https://i.ibb.co/c9fDw5F/Whats-App-Image-2026-05-10-at-13-19-41.jpg"
+        ];
+
+        const frases = [
+            "Feliz dia 11, meu amor!",
+            "Cada mês ao seu lado é um presente.",
+            "Gosto da paz que você traz.",
+            "Você faz meus dias ficarem mais leves.",
+            "Com você, tudo parece mais simples.",
+            "Você virou parte da minha rotina favorita.",
+            "Ao seu lado, até o silêncio funciona.",
+            "Você me faz bem sem esforço.",
+            "Nosso jeito combina sem precisar forçar.",
+            "Você entrou na minha vida sem barulho e ficou.",
+            "Você é meu lugar tranquilo.",
+            "Te amo meu bem!",
+            "Que venham muitos outros 'Dias 11'!"
+        ];
+
+        let current = 0;
+        const slider = document.getElementById('slider');
+        const phraseContainer = document.getElementById('phrases');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        fotos.forEach((url, i) => {
+            const div = document.createElement('div');
+            div.className = `slide ${i === 0 ? 'active' : ''}`;
+            div.innerHTML = `<img src="${url}" class="bg-blur"><img src="${url}" class="main-img">`;
+            slider.appendChild(div);
+        });
+
+        function updateSlide() {
+            if (current >= frases.length - 1) {
+                setTimeout(showFinalScreen, 4500);
+                return;
+            }
+
+            const slides = document.querySelectorAll('.slide');
+            slides[current].classList.remove('active');
+            current++;
+            slides[current].classList.add('active');
+
+            phraseContainer.classList.remove('show');
+            setTimeout(() => {
+                phraseContainer.innerText = frases[current];
+                phraseContainer.classList.add('show');
+                explode(window.innerWidth/2, window.innerHeight/2, 12);
+            }, 800);
+        }
+
+        function showFinalScreen() {
+            phraseContainer.classList.remove('show');
+            document.getElementById('top-names').style.opacity = '0';
+            const fs = document.getElementById('final-screen');
+            fs.style.display = 'flex';
+            setTimeout(() => { fs.style.opacity = '1'; }, 100);
+            setInterval(updateTimer, 1000);
+            updateTimer();
+        }
+
+        function updateTimer() {
+            const start = new Date(2024, 8, 11, 0, 0, 0); 
+            const now = new Date();
+            let years = now.getFullYear() - start.getFullYear();
+            let months = now.getMonth() - start.getMonth();
+            let days = now.getDate() - start.getDate();
+            if (days < 0) {
+                months--;
+                days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+            }
+            if (months < 0) { years--; months += 12; }
+            document.getElementById('y').innerText = years;
+            document.getElementById('m').innerText = months;
+            document.getElementById('d').innerText = days;
+            document.getElementById('h').innerText = now.getHours().toString().padStart(2, '0');
+            document.getElementById('min').innerText = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('s').innerText = now.getSeconds().toString().padStart(2, '0');
+        }
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.item = Math.random() > 0.5 ? '❤️' : '✨';
+                this.size = Math.random() * 15 + 10;
+                this.speedX = (Math.random() - 0.5) * 4;
+                this.speedY = -Math.random() * 2 - 1;
+                this.opacity = 1;
+            }
+            update() { this.x += this.speedX; this.y += this.speedY; this.opacity -= 0.005; }
+            draw() { ctx.globalAlpha = this.opacity; ctx.font = `${this.size}px serif`; ctx.fillText(this.item, this.x, this.y); }
+        }
+
+        function explode(x, y, count) { for(let i=0; i<count; i++) particles.push(new Particle(x, y)); }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (Math.random() < 0.04) particles.push(new Particle(Math.random() * canvas.width, canvas.height + 20));
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                if (p.opacity <= 0) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function iniciar() {
+            document.getElementById('intro').style.opacity = '0';
+            setTimeout(() => { document.getElementById('intro').style.display = 'none'; }, 1000);
+            document.getElementById('audio').play();
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            phraseContainer.innerText = frases[0];
+            phraseContainer.classList.add('show');
+            animate();
+            setInterval(updateSlide, 5500);
+        }
+
+        function toggleMusic() {
+            const a = document.getElementById('audio');
+            if(a.paused) a.play(); else a.pause();
+        }
+    </script>
+</body>
+</html>
